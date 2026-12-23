@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth'
+import { createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile } from 'firebase/auth'
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
@@ -95,6 +95,26 @@ export function LoginPage() {
     }
   }
 
+  async function resetPassword() {
+    setError('')
+    setMessage('')
+    if (!firebaseAuth || !email.trim()) {
+      setError('Saisis ton adresse e-mail pour recevoir le lien de réinitialisation.')
+      return
+    }
+
+    setBusy(true)
+    try {
+      await sendPasswordResetEmail(firebaseAuth, email.trim())
+      setMessage('Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé.')
+    } catch (authError) {
+      console.error('Échec de l’envoi du lien de réinitialisation AgriTrace.', authError)
+      setError('Impossible d’envoyer le lien. Vérifie l’adresse e-mail et réessaie.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <main className="login-page">
       <section className="login-brand-side">
@@ -112,14 +132,14 @@ export function LoginPage() {
         <form className="login-card" onSubmit={submit}>
           <div className="login-heading">
             <span className="login-avatar"><Icon name="users" size={22} /></span>
-            <div><span className="eyebrow">ESPACE AGRITRACE</span><h2>{mode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2></div>
+            <div><span className="eyebrow">ESPACE AGRITRACE</span><h2>{localDemoMode ? 'Ouvrir une démo locale' : mode === 'signup' ? 'Créer un compte' : 'Se connecter'}</h2></div>
           </div>
           {!localDemoMode && (!firebaseConfigured || !cloudApiEnabled) && <div className="inline-message inline-message-error" role="alert">Configuration publique incomplète : les actions des acteurs sont désactivées.</div>}
           {error && <div className="inline-message inline-message-error" role="alert">{error}</div>}
           {message && <div className="inline-message inline-message-success" role="status">{message}</div>}
-          {mode === 'signup' && <>
+          {(mode === 'signup' || localDemoMode) && <>
             <label className="form-field">
-              <span>Organisation, ferme ou nom</span>
+              <span>{localDemoMode ? 'Nom du profil de démonstration' : 'Organisation, ferme ou nom'}</span>
               <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Ex. Coopérative Ntem" autoComplete="organization" />
             </label>
             <label className="form-field">
@@ -133,18 +153,22 @@ export function LoginPage() {
             <span>Adresse e-mail</span>
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nom@organisation.com" autoComplete="email" required />
           </label>
-          <label className="form-field">
+          {!localDemoMode && <label className="form-field">
             <span>Mot de passe</span>
             <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} minLength={8} required />
-          </label>
+          </label>}
           <button className="button button-primary button-full" type="submit" disabled={busy || (!localDemoMode && (!firebaseConfigured || !cloudApiEnabled))}>
-            {busy ? 'Patiente…' : mode === 'signup' ? 'Créer mon compte' : 'Se connecter'} <Icon name="arrow" size={16} />
+            {busy ? 'Patiente…' : localDemoMode ? 'Ouvrir la démo' : mode === 'signup' ? 'Créer mon compte' : 'Se connecter'} <Icon name="arrow" size={16} />
           </button>
-          <button className="copy-link-button" type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setMessage('') }}>
+          {!localDemoMode && mode === 'login' && <button className="copy-link-button" type="button" onClick={resetPassword} disabled={busy}>
+            Mot de passe oublié ?
+          </button>}
+          {!localDemoMode && <button className="copy-link-button" type="button" onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setError(''); setMessage('') }}>
             {mode === 'signup' ? 'J’ai déjà un compte' : 'Créer un compte acteur'}
           </button>
+          }
           {user && !user.emailVerified && <button className="button button-outline button-full" type="button" onClick={async () => { await refreshUser(); if (firebaseAuth?.currentUser?.emailVerified) navigate('/app', { replace: true }) }}>J’ai confirmé mon e-mail</button>}
-          <p className="login-demo-note">{localDemoMode ? 'Mode local de démonstration : les profils ne sont pas authentifiés. Ne partage pas cette API sur Internet.' : 'Un compte vérifie le contrôle de l’adresse e-mail, mais ne certifie pas l’identité professionnelle de son titulaire.'}</p>
+          <p className="login-demo-note">{localDemoMode ? 'Démo locale uniquement : aucun compte n’est créé, le mot de passe n’est pas utilisé et le profil disparaît à la déconnexion. Pour les comptes réels, utilise le site publié.' : 'Un compte vérifie le contrôle de l’adresse e-mail, mais ne certifie pas l’identité professionnelle de son titulaire.'}</p>
           <Link className="login-back-link" to="/">← Retour à l’accueil</Link>
         </form>
       </section>
