@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { useLots } from '../features/lots/useLots'
 import { readLocalProfile } from '../features/account/profile'
@@ -17,13 +17,14 @@ const navigation = [
 export function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { lots, persistenceError } = useLots()
   const session = readLocalProfile()
 
   async function logout() {
     if (cloudApiEnabled && firebaseAuth) await signOut(firebaseAuth)
     window.localStorage.removeItem('agritrace.session')
-    window.location.assign('/login')
+    navigate('/login', { replace: true })
   }
 
   function closeMenu() {
