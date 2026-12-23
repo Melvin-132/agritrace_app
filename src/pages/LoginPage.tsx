@@ -8,6 +8,12 @@ import { firebaseAuth, firebaseConfigured } from '../features/account/firebase'
 import { cloudApiEnabled } from '../features/lots/api'
 import { readLocalProfile } from '../features/account/profile'
 
+function getAuthActionCodeSettings() {
+  const returnUrl = new URL(import.meta.env.BASE_URL, window.location.origin)
+  returnUrl.hash = '/login'
+  return { url: returnUrl.toString() }
+}
+
 export function LoginPage() {
   const navigate = useNavigate()
   const { user, refreshUser } = useAuth()
@@ -60,13 +66,13 @@ export function LoginPage() {
           actorType,
           email: credential.user.email || email.trim(),
         }))
-        await sendEmailVerification(credential.user)
+        await sendEmailVerification(credential.user, getAuthActionCodeSettings())
         setMessage('Compte créé. Confirme ton adresse depuis l’e-mail reçu, puis reviens te connecter.')
         await signOut(firebaseAuth)
       } else {
         const credential = await signInWithEmailAndPassword(firebaseAuth, email.trim(), password)
         if (!credential.user.emailVerified) {
-          await sendEmailVerification(credential.user)
+          await sendEmailVerification(credential.user, getAuthActionCodeSettings())
           setMessage('Ton adresse n’est pas encore confirmée. Un nouveau lien de vérification vient d’être envoyé.')
           await signOut(firebaseAuth)
         } else {
@@ -105,7 +111,7 @@ export function LoginPage() {
 
     setBusy(true)
     try {
-      await sendPasswordResetEmail(firebaseAuth, email.trim())
+      await sendPasswordResetEmail(firebaseAuth, email.trim(), getAuthActionCodeSettings())
       setMessage('Si un compte existe pour cette adresse, un lien de réinitialisation vient d’être envoyé.')
     } catch (authError) {
       console.error('Échec de l’envoi du lien de réinitialisation AgriTrace.', authError)
