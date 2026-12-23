@@ -71,15 +71,19 @@ Le mode public utilise Firebase uniquement pour les comptes et Cloudflare pour l
 
 ### 3. Préparer le contrat Sepolia et ses secrets
 
-Le Worker doit être le propriétaire du contrat. Utilise un **nouveau portefeuille de test**, différent de toute clé montrée auparavant, déploie le contrat avec `npm run deploy:sepolia`, puis configure sur Cloudflare les secrets suivants avec les valeurs locales du déploiement :
+Le Worker doit être le propriétaire du contrat. Utilise un **nouveau portefeuille de test**, différent de toute clé montrée auparavant. L’URL RPC Sepolia publique est déjà configurée et peut être remplacée si nécessaire.
 
 ```powershell
-npx wrangler secret put SEPOLIA_RPC_URL
-npx wrangler secret put REGISTRY_ADDRESS
+npm run deploy:sepolia
+```
+
+Copie l’adresse publique affichée par le déploiement dans `REGISTRY_ADDRESS` de `wrangler.jsonc`. Enregistre ensuite la clé du même portefeuille comme secret Cloudflare :
+
+```powershell
 npx wrangler secret put REGISTRY_PRIVATE_KEY
 ```
 
-`REGISTRY_PRIVATE_KEY` doit être la clé du compte qui a déployé le contrat. Saisis-la directement à l’invite Wrangler ; ne l’envoie pas dans le chat, ne la mets pas dans Git et ne l’ajoute jamais à une variable `VITE_`. Un portefeuille Sepolia nécessite de l’ETH de test pour payer le déploiement et les preuves.
+Saisis la clé directement à l’invite Wrangler ; ne l’envoie pas dans le chat, ne la mets pas dans Git et ne l’ajoute jamais à une variable `VITE_`. Un portefeuille Sepolia nécessite de l’ETH de test pour payer le déploiement et les preuves.
 
 ### 4. Déployer l’API et publier le site sur GitHub Pages
 

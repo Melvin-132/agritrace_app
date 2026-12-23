@@ -6,7 +6,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "FIREBASE_PROJECT_ID": "agritrace-ac7af",
-    "FRONTEND_ORIGIN": "https://melvin-132.github.io"
+    "FRONTEND_ORIGIN": "https://melvin-132.github.io",
+    "SEPOLIA_RPC_URL": "https://ethereum-sepolia-rpc.publicnode.com",
+    "REGISTRY_ADDRESS": ""
   },
   "d1_databases": [
     {
