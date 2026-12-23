@@ -5,6 +5,7 @@ import type { LotPermissions } from './api'
 export type LotsContextValue = {
   lots: AgriculturalLot[]
   persistenceError: string
+  refreshLots: () => Promise<void>
   addLot: (input: NewLotInput) => Promise<AgriculturalLot>
   addEvent: (lotId: string, event: Omit<TraceEvent, 'id'>) => Promise<boolean>
   updateLot: (lotId: string, updates: Partial<AgriculturalLot>) => Promise<boolean>

@@ -5,7 +5,7 @@ import { LotRow } from '../components/LotRow'
 import { useLots } from '../features/lots/useLots'
 
 export function LotsPage() {
-  const { lots } = useLots()
+  const { lots, refreshLots, cloudApiEnabled } = useLots()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState('Tous les statuts')
   const filteredLots = useMemo(() => {
@@ -53,6 +53,9 @@ export function LotsPage() {
               <option>Transformé</option>
             </select>
           </label>
+          <button className="button button-outline refresh-lots-button" type="button" onClick={() => void refreshLots()}>
+            Actualiser
+          </button>
           <span className="result-count">{filteredLots.length} lot{filteredLots.length === 1 ? '' : 's'}</span>
         </div>
         <div className="table-head"><span>PRODUIT / RÉFÉRENCE</span><span>ZONE</span><span>QUANTITÉ</span><span>STATUT</span><span>DERNIÈRE ÉTAPE</span></div>
@@ -67,7 +70,7 @@ export function LotsPage() {
             </div>
           )}
         </div>
-        <div className="register-foot"><span><span className="status-dot" /> Données de démonstration enregistrées dans ce navigateur</span><span>Le catalogue accepte des produits personnalisés.</span></div>
+        <div className="register-foot"><span><span className="status-dot" /> {cloudApiEnabled ? 'Lots synchronisés avec le registre partagé AgriTrace' : 'Données de démonstration enregistrées dans ce navigateur'}</span><span>Le catalogue accepte des produits personnalisés.</span></div>
       </section>
     </div>
   )

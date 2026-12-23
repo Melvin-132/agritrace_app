@@ -1935,6 +1935,13 @@
   text-align: right;
 }
 
+.refresh-lots-button {
+  min-height: 39px;
+  padding: 0 11px;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
 .lot-register > .table-head {
   grid-template-columns: minmax(180px, 1.8fr) minmax(110px, 1.2fr) minmax(90px, 0.8fr) minmax(100px, 0.9fr) minmax(115px, 1fr);
 }
@@ -3431,6 +3438,12 @@
 
   .result-count {
     margin-left: auto;
+  }
+
+  .refresh-lots-button {
+    min-height: 35px;
+    padding: 0 9px;
+    font-size: 8px;
   }
 
   .lot-register .table-head {

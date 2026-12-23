@@ -51,26 +51,42 @@ function loadInitialLots(): AgriculturalLot[] {
 export function LotsProvider({ children }: { children: ReactNode }) {
   const [lots, setLots] = useState<AgriculturalLot[]>(() => cloudApiEnabled ? [] : loadInitialLots())
   const lotsRef = useRef(lots)
+  const refreshInFlight = useRef(false)
   const [persistenceError, setPersistenceError] = useState('')
 
-  useEffect(() => {
-    let active = true
-    fetchSharedLots().then((sharedLots) => {
-      if (!active) return
+  const refreshLots = useCallback(async () => {
+    if (refreshInFlight.current) return
+    refreshInFlight.current = true
+    try {
+      const sharedLots = await fetchSharedLots()
       lotsRef.current = sharedLots
       setLots(sharedLots)
       setPersistenceError('')
       if (!cloudApiEnabled) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(sharedLots))
-    }).catch((error: unknown) => {
-      if (!active) return
+    } catch (error: unknown) {
       console.error('Impossible de charger les lots du serveur AgriTrace.', error)
       setPersistenceError(error instanceof Error ? error.message : 'Impossible de joindre le serveur AgriTrace.')
-    })
-
-    return () => {
-      active = false
+    } finally {
+      refreshInFlight.current = false
     }
   }, [])
+
+  useEffect(() => {
+    void Promise.resolve().then(refreshLots)
+    if (!cloudApiEnabled) return
+
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshLots()
+    }
+    const interval = window.setInterval(refreshWhenVisible, 15_000)
+    window.addEventListener('focus', refreshWhenVisible)
+    document.addEventListener('visibilitychange', refreshWhenVisible)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('focus', refreshWhenVisible)
+      document.removeEventListener('visibilitychange', refreshWhenVisible)
+    }
+  }, [refreshLots])
 
   const commitLots = useCallback(async (nextLots: AgriculturalLot[]) => {
     try {
@@ -201,8 +217,8 @@ export function LotsProvider({ children }: { children: ReactNode }) {
   const getLotPermissions = useCallback((lotId: string) => fetchLotPermissions(lotId), [])
 
   const value = useMemo(
-    () => ({ lots, persistenceError, addLot, addEvent, updateLot, dispatchLot, receiveLot, getLotPermissions, cloudApiEnabled }),
-    [lots, persistenceError, addLot, addEvent, updateLot, dispatchLot, receiveLot, getLotPermissions],
+    () => ({ lots, persistenceError, refreshLots, addLot, addEvent, updateLot, dispatchLot, receiveLot, getLotPermissions, cloudApiEnabled }),
+    [lots, persistenceError, refreshLots, addLot, addEvent, updateLot, dispatchLot, receiveLot, getLotPermissions],
   )
 
   return <LotsContext.Provider value={value}>{children}</LotsContext.Provider>
