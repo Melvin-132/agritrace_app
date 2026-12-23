@@ -1,0 +1,46 @@
+{
+  "name": "agritrace_app",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:lan": "vite --host 0.0.0.0",
+    "chain": "hardhat node --hostname 127.0.0.1",
+    "deploy:local": "set \"AGRITRACE_NETWORK=local\" && hardhat run scripts/deploy.mjs --network localhost",
+    "deploy:sepolia": "set \"AGRITRACE_NETWORK=sepolia\" && hardhat run scripts/deploy.mjs --network sepolia",
+    "api": "node server/index.mjs",
+    "worker:dev": "wrangler dev",
+    "worker:deploy": "wrangler deploy",
+    "worker:types": "wrangler types",
+    "typecheck:worker": "tsc --project cloudflare/tsconfig.json",
+    "db:migrate:local": "wrangler d1 migrations apply agritrace --local",
+    "db:migrate:remote": "wrangler d1 migrations apply agritrace --remote",
+    "build": "tsc -b && vite build",
+    "test:chain": "hardhat test",
+    "test:worker": "node --test cloudflare/workflow.test.mjs",
+    "lint": "oxlint",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "firebase": "^13.5.1",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "^4.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "hardhat": "^3.25.0",
+    "jose": "^6.3.1",
+    "oxlint": "^1.97.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.3",
+    "wrangler": "^4.176.2"
+  }
+}
