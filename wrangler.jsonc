@@ -8,7 +8,7 @@
     "FIREBASE_PROJECT_ID": "agritrace-ac7af",
     "FRONTEND_ORIGIN": "https://melvin-132.github.io",
     "SEPOLIA_RPC_URL": "https://ethereum-sepolia-rpc.publicnode.com",
-    "REGISTRY_ADDRESS": ""
+    "REGISTRY_ADDRESS": "0xA0EA0d82451a8a9A029D508aed507dd6C4401D73"
   },
   "d1_databases": [
     {
